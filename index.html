@@ -190,4 +190,22 @@ function render() {
     return `<tr>
       <td><span class="badge s-${esc(r.status)}">${LABELS[r.status] || esc(r.status)}</span>${r.noindex ? '<div class="warn">page is noindex</div>' : ''}</td>
       <td class="url"><a href="${esc(r.pageUrl.startsWith('http') ? r.pageUrl : 'https://' + r.pageUrl)}" target="_blank" rel="noopener nofollow">${esc(r.pageUrl)}</a>${link ? `<div class="note">${esc(r.message)}</div>` : ''}</td>
-      <td>${r.status === 'checking' ? '' : linkCell}</td>
+      <td>${r.status === 'checking' ? '' : linkCell}</td>     </tr>`;
+  }).join('');
+}
+
+$('csv').onclick = () => {
+  const head = ['Page URL','Status','Anchor text','Rel','Link URL','Noindex','Note'];
+  const lines = [head].concat(results.map(r => {
+    const l = (r.links || []).find(x => x.follow) || (r.links || [])[0] || {};
+    return [r.pageUrl, LABELS[r.status] || r.status, l.anchor || '', l.href ? (l.follow ? 'dofollow' : l.rel) : '', l.href || '', r.noindex ? 'yes' : '', r.message || ''];
+  }));
+  const csv = lines.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv' }));
+  a.download = 'linkalive-report.csv';
+  a.click();
+};
+</script>
+</body>
+</html>
