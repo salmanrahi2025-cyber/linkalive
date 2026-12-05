@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkAlive | Free Live Link Checker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23f26a10%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2214%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3ELA%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Free tool for link builders: check if your guest post links are still live, removed or nofollow.">
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#ffffff; --ink:#1b1d22; --muted:#6b6f76; --line:#e5e3de;
+    --brand:#f26a10; --brand-ink:#ffffff;
+    --live:#1f8a4c; --live-bg:#e6f4ec;
+    --nf:#a86400; --nf-bg:#fdf1dd;
+    --rm:#c0362c; --rm-bg:#fbe7e5;
+    --down:#4a4d55; --down-bg:#ecebe8;
+    --blk:#5b4bb5; --blk-bg:#ece9fa;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141518; --card:#1d1f23; --ink:#ececec; --muted:#9a9ea6; --line:#2e3036;
+      --live:#57c88a; --live-bg:#1b3326; --nf:#f0b45a; --nf-bg:#3a2c14;
+      --rm:#f07b70; --rm-bg:#3d1f1c; --down:#c2c4c9; --down-bg:#2a2c31;
+      --blk:#a99cf0; --blk-bg:#2a2642;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:800}
+  h1{font-size:28px;margin:0}
+
+  .sub{color:var(--muted);margin:4px 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  label{display:block;font-weight:600;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:13px;font-weight:400}
+  input,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+  textarea{min-height:180px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+  input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .field{margin-bottom:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;font-weight:700}
+  .primary{background:var(--brand);color:var(--brand-ink)}
+  .primary:disabled{opacity:.6;cursor:wait}
+  .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .progress{flex:1;min-width:160px;height:8px;background:var(--line);border-radius:99px;overflow:hidden;display:none}
+  .progress span{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  .count{color:var(--muted);font-size:14px}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 12px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip b{margin-left:4px}
+  .chip.on{outline:2px solid var(--ink)}
+  .table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  .table th{color:var(--muted);font-weight:600;font-size:13px}
+  .url{word-break:break-all}
+  .url a{color:inherit}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+  .s-live{color:var(--live);background:var(--live-bg)}
+  .s-nofollow{color:var(--nf);background:var(--nf-bg)}
+  .s-removed{color:var(--rm);background:var(--rm-bg)}
+  .s-page_down,.s-error,.s-checking{color:var(--down);background:var(--down-bg)}
+  .s-blocked{color:var(--blk);background:var(--blk-bg)}
+  .note{color:var(--muted);font-size:13px;margin-top:4px}
+
+  .anchor{font-size:13px}
+  .warn{font-size:12px;color:var(--nf)}
+  #results{display:none}
+  .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  footer{margin-top:40px;color:var(--muted);font-size:13px;text-align:center}
+  footer a{color:inherit}
+  .info{margin-top:16px;font-size:13px;color:var(--muted)}
+  @media (max-width:700px){
+    .table thead{display:none}
+    .table,.table tbody,.table tr,.table td{display:block;width:100%}
+    .table tr{border-bottom:1px solid var(--line);padding:8px 0}
+    .table td{border:0;padding:6px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">LA</div>
+    <h1>LinkAlive</h1>
+  </header>
+  <p class="sub">Free live link checker. Find out which of your guest post links are still live, removed or turned nofollow.</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="target">Your website <span class="hint">(the site the links should point to)</span></label>
+      <input id="target" placeholder="example.com" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="urls">Pages where your links are placed <span class="hint">(one URL per line, up to 100)</span></label>
+      <textarea id="urls" placeholder="https://somesite.com/guest-post-1&#10;https://anothersite.com/article"></textarea>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="go">Check links</button>
+      <div class="progress" id="bar"><span></span></div>
+      <span class="count" id="count"></span>
+    </div>
+    <p class="info">Nothing is saved. Some sites block automated checks; those are marked "Blocked" so you can open them yourself.</p>
+  </div>
+
+  <section id="results">
+    <div class="summary" id="summary"></div>
+    <div class="tools">
+      <span class="count" id="filterNote"></span>
+      <button class="ghost" id="csv">Download report (CSV)</button>
+    </div>
+    <table class="table" style="margin-top:12px">
+      <thead><tr><th style="width:120px">Status</th><th>Page</th><th>Link found</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <footer>Built by Salman Khan for the link building community · <a href="https://salmankhan1.netlify.app" target="_blank" rel="noopener">salmankhan1.netlify.app</a></footer>
+</div>
+
+<script>
+const LABELS = { live:'Live', nofollow:'Nofollow', removed:'Removed', page_down:'Page down', blocked:'Blocked', error:'Error', checking:'Checking…' };
+const ORDER = ['live','nofollow','removed','page_down','blocked','error'];
+const MAX = 100, CONCURRENCY = 4;
+let results = [], filter = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+try { const t = localStorage.getItem('la_target'); if (t) $('target').value = t; } catch {}
+
+$('go').onclick = async () => {
+  const target = $('target').value.trim();
+  let urls = [...new Set($('urls').value.split(/\s+/).map(s => s.trim()).filter(Boolean))];
+  if (!target) { alertBox('Please enter your website first.'); return; }
+  if (!urls.length) { alertBox('Please paste at least one page URL.'); return; }
+  if (urls.length > MAX) { urls = urls.slice(0, MAX); }
+  try { localStorage.setItem('la_target', target); } catch {}
+
+  results = urls.map(u => ({ pageUrl: u, status: 'checking', links: [], message: '' }));
+  filter = null;
+  $('results').style.display = 'block';
+  render();
+  $('go').disabled = true; $('bar').style.display = 'block';
+
+  let done = 0, i = 0;
+  const update = () => { $('bar').firstElementChild.style.width = (done / urls.length * 100) + '%'; $('count').textContent = `${done} / ${urls.length} checked`; };
+  update();
+  async function worker() {
+    while (i < urls.length) {
+      const idx = i++;
+      try {
+        const r = await fetch('/api/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pageUrl: urls[idx], target }) });
+        results[idx] = await r.json();
+      } catch {
+        results[idx] = { pageUrl: urls[idx], status:'error', links:[], message:'Could not reach the checker. Try again.' };
+      }
+      done++; update(); render();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, urls.length) }, worker));
+
+  $('go').disabled = false;
+  $('bar').firstElementChild.style.width = '100%';
+  setTimeout(() => { $('bar').style.display = 'none'; }, 600);
+  $('count').textContent = `Done. ${urls.length} page${urls.length > 1 ? 's' : ''} checked.`;
+};
+
+function alertBox(msg){ $('count').textContent = msg; }
+
+function render() {
+  const counts = {};
+  results.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+  $('summary').innerHTML = ORDER.filter(s => counts[s]).map(s =>
+    `<button class="chip ${filter===s?'on':''}" data-s="${s}"><span class="badge s-${s}">${LABELS[s]}</span><b>${counts[s]}</b></button>`
+  ).join('') + (filter ? `<button class="chip" data-s="">Show all</button>` : '');
+  $('summary').querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.s || null; render(); });
+  $('filterNote').textContent = filter ? `Showing: ${LABELS[filter]}` : `Showing all ${results.length}`;
+
+  const rows = results.filter(r => !filter || r.status === filter);
+  $('rows').innerHTML = rows.map(r => {
+    const link = (r.links || []).find(l => l.follow) || (r.links || [])[0];
+    const extra = (r.links || []).length > 1 ? `<div class="note">+${r.links.length - 1} more link(s) to your site</div>` : '';
+    const linkCell = link
+      ? `<div class="anchor">“${esc(link.anchor)}”</div><div class="note">${link.follow ? 'dofollow' : 'rel="' + esc(link.rel) + '"'}</div>${extra}`
+      : `<div class="note">${esc(r.message)}</div>`;
+    return `<tr>
+      <td><span class="badge s-${esc(r.status)}">${LABELS[r.status] || esc(r.status)}</span>${r.noindex ? '<div class="warn">page is noindex</div>' : ''}</td>
+      <td class="url"><a href="${esc(r.pageUrl.startsWith('http') ? r.pageUrl : 'https://' + r.pageUrl)}" target="_blank" rel="noopener nofollow">${esc(r.pageUrl)}</a>${link ? `<div class="note">${esc(r.message)}</div>` : ''}</td>
+      <td>${r.status === 'checking' ? '' : linkCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+
+$('csv').onclick = () => {
+  const head = ['Page URL','Status','Anchor text','Rel','Link URL','Noindex','Note'];
+  const lines = [head].concat(results.map(r => {
+    const l = (r.links || []).find(x => x.follow) || (r.links || [])[0] || {};
+    return [r.pageUrl, LABELS[r.status] || r.status, l.anchor || '', l.href ? (l.follow ? 'dofollow' : l.rel) : '', l.href || '', r.noindex ? 'yes' : '', r.message || ''];
+  }));
+  const csv = lines.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv' }));
+  a.download = 'linkalive-report.csv';
+  a.click();
+};
+</script>
+</body>
+</html>
