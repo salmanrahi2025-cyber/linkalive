@@ -182,7 +182,7 @@ function render() {
 
   const rows = results.filter(r => !filter || r.status === filter);
   $('rows').innerHTML = rows.map(r => {
-    const link = (r.links || []).find(l => l.follow) || (r.links || [])[0];
+    const link = (r.links || []).find(l => l.follow && !l.anchor.startsWith('[')) || (r.links || []).find(l => l.follow) || (r.links || [])[0];
     const extra = (r.links || []).length > 1 ? `<div class="note">+${r.links.length - 1} more link(s) to your site</div>` : '';
     const linkCell = link
       ? `<div class="anchor">“${esc(link.anchor)}”</div><div class="note">${link.follow ? 'dofollow' : 'rel="' + esc(link.rel) + '"'}</div>${extra}`
@@ -191,23 +191,3 @@ function render() {
       <td><span class="badge s-${esc(r.status)}">${LABELS[r.status] || esc(r.status)}</span>${r.noindex ? '<div class="warn">page is noindex</div>' : ''}</td>
       <td class="url"><a href="${esc(r.pageUrl.startsWith('http') ? r.pageUrl : 'https://' + r.pageUrl)}" target="_blank" rel="noopener nofollow">${esc(r.pageUrl)}</a>${link ? `<div class="note">${esc(r.message)}</div>` : ''}</td>
       <td>${r.status === 'checking' ? '' : linkCell}</td>
-    </tr>`;
-  }).join('');
-}
-
-
-$('csv').onclick = () => {
-  const head = ['Page URL','Status','Anchor text','Rel','Link URL','Noindex','Note'];
-  const lines = [head].concat(results.map(r => {
-    const l = (r.links || []).find(x => x.follow) || (r.links || [])[0] || {};
-    return [r.pageUrl, LABELS[r.status] || r.status, l.anchor || '', l.href ? (l.follow ? 'dofollow' : l.rel) : '', l.href || '', r.noindex ? 'yes' : '', r.message || ''];
-  }));
-  const csv = lines.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv' }));
-  a.download = 'linkalive-report.csv';
-  a.click();
-};
-</script>
-</body>
-</html>
